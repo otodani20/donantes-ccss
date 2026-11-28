@@ -109,6 +109,55 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
     <div id="sout"></div>
   </section>
 
+  <section id="v-rapido" class="view">
+    <p class="hint">Resumen del formulario F01BS-03: qué hacer si el donante responde <b>SÍ</b>. Para el detalle, búsquelo en «Preguntar».</p>
+    <div class="res r-no"><b>🔴 Rechazo permanente</b><div class="d"><ul class="b">
+      <li>Malaria (paludismo) alguna vez</li>
+      <li>Chagas confirmado</li>
+      <li>VIH, hepatitis B o C, HTLV</li>
+      <li>Quimioterapia o radioterapia; cáncer con metástasis, que volvió, melanoma, leucemia o linfoma</li>
+      <li>Recibió un trasplante, incluida la córnea</li>
+      <li>Epilepsia en tratamiento (con 3 años de alta y sin tratamiento, se acepta)</li>
+      <li>Diabetes mal controlada, con complicaciones o con insulina animal</li>
+      <li>Angina, infarto, insuficiencia cardiaca o cardiomiopatía; hipertensión con daño cardiaco</li>
+      <li>Enfermedad autoinmune de varios órganos (por ejemplo, lupus)</li>
+      <li>Vivió más de 5 años en el Reino Unido, Irlanda o Francia entre 1980 y 2001, o se transfundió allí desde 1980</li>
+    </ul></div></div>
+    <div class="res r-wa"><b>🟠 Diferir 6 meses o más</b><div class="d"><ul class="b">
+      <li>Pareja sexual nueva, parejas múltiples o desconocidas, sexo por dinero o drogas, pareja con VIH o hepatitis: 6 meses</li>
+      <li>Tatuaje, piercing o micropigmentación: 6 meses</li>
+      <li>Drogas inyectadas o cocaína: 6 meses</li>
+      <li>Endoscopia o colonoscopia: 6 meses</li>
+      <li>Punción accidental con agujas: 6 meses</li>
+      <li>Centro penal o internamiento psiquiátrico de más de 72 horas: 6 meses</li>
+      <li>Transfusión o cirugía mayor: 6 meses</li>
+      <li>Parto: 6 meses, o 9 si da lactancia exclusiva. Aborto: 2 meses sin legrado, 6 con legrado</li>
+      <li>Mordedura de un animal silvestre o no vacunado, o vacuna antirrábica: 1 año</li>
+      <li>Tuberculosis: 2 años después del tratamiento</li>
+    </ul></div></div>
+    <div class="res r-wa"><b>🟡 Diferir poco tiempo</b><div class="d"><ul class="b">
+      <li>No ha comido en 3 horas, se siente enfermo o agotado: hoy no</li>
+      <li>Licor (2 cervezas): 24 horas; mucho licor: 72 horas</li>
+      <li>Aspirina o antiinflamatorios: sangre total sí; plaquetas no</li>
+      <li>Gripe, COVID o asma en crisis: 14 días sin síntomas. Alergia moderada: 15 días</li>
+      <li>Antibióticos: 14 días después de terminarlos</li>
+      <li>Dentista: limpieza 24 horas, calza 3 días, extracción o nervio 1 mes</li>
+      <li>Vacuna inactivada: se acepta. Hepatitis B: 72 horas. Fiebre amarilla: 1 mes</li>
+      <li>Dengue o Zika: 1 mes después de recuperarse; contacto: 14 días</li>
+      <li>Anemia: 3 meses. Ictericia: 15 días o hasta aclarar la causa</li>
+      <li>Presión alta no controlada o con cambio de tratamiento: 1 mes</li>
+      <li>Salió del país: valorar según el destino (malaria, dengue, zika)</li>
+    </ul></div></div>
+    <div class="res r-ok"><b>🟢 Se acepta aunque diga SÍ</b><div class="d"><ul class="b">
+      <li>Trabajó de noche y se siente bien</li>
+      <li>Menstruación (mejor en los últimos días)</li>
+      <li>Hipertensión controlada, diabetes con pastillas, hipotiroidismo tratado, colesterol en tratamiento, asma controlada</li>
+      <li>Convulsiones febriles en la niñez</li>
+      <li>Mordedura de un perro o gato vacunado, con la herida sana</li>
+    </ul></div></div>
+    <p class="foot">Casi todo se resuelve con 14 días, 1 mes o 6 meses. El tiempo se cuenta desde el evento, no desde el día de la visita. Ante la duda, decide el profesional a cargo.</p>
+  </section>
+
   <section id="v-temas" class="view">
     <input id="fz" type="search" placeholder="Filtrar temas…" autocomplete="off">
     <div class="sec">Requisitos e intervalos</div>
@@ -125,6 +174,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
   <button data-v="buscar" class="on"><span>🔎</span>Preguntar</button>
   <button data-v="cuest"><span>📋</span>Cuestionario</button>
   <button data-v="signos"><span>🩺</span>Signos y Hb</button>
+  <button data-v="rapido"><span>⚡</span>Rápido</button>
   <button data-v="temas"><span>📖</span>Temas</button>
 </nav>
 
