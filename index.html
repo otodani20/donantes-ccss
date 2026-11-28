@@ -96,6 +96,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
       <div><label>PA sistólica</label><input type="number" inputmode="numeric" id="s-pas"></div>
       <div><label>PA diastólica</label><input type="number" inputmode="numeric" id="s-pad"></div>
       <div><label>Pulso (lpm)</label><input type="number" inputmode="numeric" id="s-fc"></div>
+      <div><label>Saturación O₂ (%)</label><input type="number" inputmode="numeric" id="s-sat"></div>
       <div><label>Hb (g/dL)</label><input type="number" inputmode="decimal" id="s-hb"></div>
       <div><label>Hto (%)</label><input type="number" inputmode="decimal" id="s-hto"></div>
       <div><label>Leucocitos (/mm³)</label><input type="number" inputmode="numeric" id="s-leu" placeholder="ej. 7500"></div>
@@ -248,7 +249,7 @@ const num = id => { const v = $(id).value.replace(',', '.'); return v === '' ? n
 function R(cls, tit, txt, ref){ return `<div class="res r-${cls}"><b>${tit}</b><div class="d">${txt}</div>${ref >= 0 ? `<a href="#" onclick="openE(${ref});return false">Ver la regla completa ›</a>` : ''}</div>`; }
 $('#sgo').onclick = () => {
   const o = [];
-  const edad = num('#s-edad'), peso = num('#s-peso'), talla = num('#s-talla'), tp = num('#s-temp'), pas = num('#s-pas'), pad = num('#s-pad'), fc = num('#s-fc'), hb = num('#s-hb'), hto = num('#s-hto'), leu = num('#s-leu'), plq = num('#s-plq');
+  const edad = num('#s-edad'), peso = num('#s-peso'), talla = num('#s-talla'), tp = num('#s-temp'), pas = num('#s-pas'), pad = num('#s-pad'), fc = num('#s-fc'), sat = num('#s-sat'), hb = num('#s-hb'), hto = num('#s-hto'), leu = num('#s-leu'), plq = num('#s-plq');
   if(edad !== null){ const r = T('4.1');
     if(edad < 18) o.push(R('no', 'Edad ' + edad, 'Menor de 18 años: no puede donar.', r));
     else if(edad <= 65) o.push(R('ok', 'Edad ' + edad, 'Dentro de 18 a 65 años.', r));
@@ -265,19 +266,26 @@ $('#sgo').onclick = () => {
     else o.push(R('ok', tt, 'Entre 100/70 y 160/100: aceptable. Si es hipertenso: controlado, sin complicaciones cardiacas y sin cambio de tratamiento en el último mes.', r)); }
   if(fc !== null){ const r = T('FRECUENCIA CARDIACA (PULSO)');
     if(fc >= 60 && fc <= 100) o.push(R('ok', 'Pulso ' + fc, 'Entre 60 y 100: aceptar.', r));
-    else if(fc < 60) o.push($('#s-dep').checked ? R('ok', 'Pulso ' + fc, 'Bradicardia en persona con actividad física ≥ 5 veces por semana: aceptar.', r) : R('wa', 'Pulso ' + fc, 'Bradicardia en no deportista: reposo 15 minutos, bebida caliente y revalorar. Si sigue < 60: diferir 24 horas.', r));
+    else if(fc < 60) o.push($('#s-dep').checked ? R('ok', 'Pulso ' + fc, 'Bradicardia en persona con actividad física ≥ 5 veces por semana: aceptar.', r) : R('wa', 'Pulso ' + fc, 'Bradicardia en no deportista: reposo 15 minutos, bebida caliente y revalorar. Si sigue < 60: diferir 24 horas. Si persiste luego de 24 h o en otra visita: valoración médica; aceptar solo con visto bueno médico por escrito.', r));
     else o.push(R('wa', 'Pulso ' + fc, 'Taquicardia: valorar nervios, esfuerzo o descanso. Reposo 15 minutos y revalorar. Si sigue > 100: diferir 24 horas; si persiste, solo con visto bueno médico por escrito.', r)); }
+  if(sat !== null){ const r = T('OXIMETRÍA');
+    if(sat >= 95) o.push(R('ok', 'Saturación ' + sat + ' %', 'Superior a 90 % (ideal mayor a 95 %): aceptar.', r));
+    else if(sat > 90) o.push(R('ok', 'Saturación ' + sat + ' %', 'Superior a 90 %: aceptar. Lo ideal es mayor a 95 %.', r));
+    else if(sat === 90) o.push(R('wa', 'Saturación 90 %', 'Está justo en el límite (se acepta superior a 90 %). Reposo 5 minutos sin cubrebocas y revalorar.', r));
+    else o.push(R('wa', 'Saturación ' + sat + ' %', 'Inferior a 90 %: valorar dificultad respiratoria. Reposo 5 minutos, sin cubrebocas, y revalorar. Si se normaliza: aceptar. Si sigue < 90 %: recomendar valoración médica.', r)); }
   const rh = T('HEMOGRAMA');
   if((hb !== null || hto !== null) && !sexo) o.push(R('wa', 'Falta el sexo', 'Marque Mujer u Hombre para revisar Hb y Hto.', -1));
   if(hb !== null && sexo){ const M = sexo === 'M'; const lo = M ? 12.5 : 13.5, hi = M ? 16.5 : 18.0, bajo = M ? 12.0 : 13.0;
     if(hb >= lo && hb <= hi) o.push(R('ok', 'Hb ' + hb, `Rango aceptado (${lo}–${hi} g/dL).`, rh));
     else if(hb > hi) o.push(R('wa', 'Hb ' + hb + ' (alta)', 'Diferir 1 mes. Si los valores altos se sostienen en el tiempo: rechazar permanentemente.', rh));
     else if(hb >= bajo) o.push(R('wa', 'Hb ' + hb + ' (baja)', `Hb baja (${bajo}–${(lo - 0.1).toFixed(1)}): diferir 1 mes.`, rh));
-    else o.push(R('no', 'Hb ' + hb + ' (anemia)', 'Anemia: diferir 6 meses después de terminar el tratamiento.', rh)); }
+    else if(hb >= bajo - 0.1001) o.push(R('wa', 'Hb ' + hb + ' (límite)', 'Queda justo entre «Hb baja» (diferir 1 mes) y «anemia» (menor de ' + (bajo - 0.1).toFixed(1) + '). Decide el profesional a cargo; valore repetir la muestra.', rh));
+    else o.push(R('no', 'Hb ' + hb + ' (anemia)', 'Anemia. La tabla del hemograma dice: diferir 6 meses después de terminar el tratamiento. La entrada «ANEMIA» dice: recomendar valoración médica y diferir 3 meses desde la visita. Revise ambas.', rh)); }
   if(hto !== null && sexo){ const M = sexo === 'M'; const lo = M ? 37 : 40, hi = M ? 50 : 55, bajo = M ? 36 : 39;
     if(hto >= lo && hto <= hi) o.push(R('ok', 'Hto ' + hto + ' %', `Rango aceptado (${lo}–${hi} %, muestra venosa).`, rh));
     else if(hto > hi) o.push(R('wa', 'Hto ' + hto + ' % (alto)', 'Diferir 1 mes. Si se sostiene en el tiempo: rechazar permanentemente.', rh));
     else if(hto >= bajo) o.push(R('wa', 'Hto ' + hto + ' % (bajo)', 'Hto bajo: diferir 1 mes.', rh));
+    else if(hto >= bajo - 0.1001) o.push(R('wa', 'Hto ' + hto + ' % (límite)', 'Queda justo entre «Hto bajo» (diferir 1 mes) y «anemia» (menor de ' + (bajo - 0.1).toFixed(1) + ' %). Decide el profesional a cargo.', rh));
     else o.push(R('no', 'Hto ' + hto + ' % (anemia)', 'Anemia: diferir 6 meses después de terminar el tratamiento.', rh)); }
   if(leu !== null){ const v = leu < 100 ? leu * 1000 : leu;
     o.push(v >= 4000 && v <= 11500 ? R('ok', 'Leucocitos ' + v, 'Entre 4 000 y 11 500: aceptable.', rh) : R('wa', 'Leucocitos ' + v, 'Fuera de 4 000–11 500: diferir 15 días (a criterio si es su valor habitual).', rh)); }
@@ -286,7 +294,7 @@ $('#sgo').onclick = () => {
   if(!o.length){ $('#sout').innerHTML = '<p class="hint">Escriba al menos un valor.</p>'; return; }
   const worst = o.some(x => x.includes('r-no')) ? 'no' : o.some(x => x.includes('r-wa')) ? 'wa' : 'ok';
   const head = {ok: R('ok', 'Resultado', 'Todo lo revisado está dentro de rango. Complete la entrevista (Cuestionario).', -1), wa: R('wa', 'Resultado', 'Hay valores para revalorar o diferir. Vea el detalle.', -1), no: R('no', 'Resultado', 'Hay al menos un criterio que impide donar hoy. Vea el detalle.', -1)}[worst];
-  $('#sout').innerHTML = head + o.join('') + '<p class="foot">Valores de muestra venosa. Para Hto por punción capilar y para aféresis, vea la tabla original del hemograma. Cerca de los límites, decide el profesional a cargo.</p>';
+  $('#sout').innerHTML = head + o.join('') + '<p class="foot">Valores de muestra venosa. Para Hto por punción capilar y para aféresis, vea la tabla original del hemograma. Cerca de los límites (por ejemplo Hb 11,9 o 16,6), decide el profesional a cargo.</p>';
   $('#sout').scrollIntoView({behavior: 'smooth'});
 };
 $('#sclr').onclick = () => { document.querySelectorAll('#v-signos input').forEach(x => x.type === 'checkbox' ? x.checked = false : x.value = ''); sexo = ''; $('#sexo').querySelectorAll('button').forEach(x => x.classList.remove('on')); $('#sout').innerHTML = ''; };
